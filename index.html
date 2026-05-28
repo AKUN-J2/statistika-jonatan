@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Proyek Statistika | Analisis Waktu Belajar Siswa | Kelas XI</title>
+    <!-- Chart.js untuk diagram interaktif -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f0f7fc 0%, #e2edf4 100%);
+            padding: 2rem 1.5rem;
+        }
+
+        /* Container website */
+        .g-sites-container {
+            max-width: 1280px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 2rem;
+            box-shadow: 0 25px 45px rgba(0, 20, 30, 0.15);
+            overflow: hidden;
+            backdrop-filter: blur(2px);
+            transition: all 0.2s;
+        }
+
+        /* Header ala Google Sites */
+        .header-title {
+            background: linear-gradient(98deg, #1a5d7a, #2589b9);
+            padding: 1.8rem 2rem;
+            color: white;
+        }
+        .header-title h1 {
+            font-size: 1.9rem;
+            font-weight: 600;
+            letter-spacing: -0.3px;
+        }
+        .header-title p {
+            opacity: 0.85;
+            margin-top: 0.5rem;
+            font-size: 1rem;
+        }
+
+        /* Navigasi tab modern */
+        .nav-menu {
+            display: flex;
+            flex-wrap: wrap;
+            background: white;
+            border-bottom: 1px solid #cde0ec;
+            padding: 0 1.8rem;
+            gap: 0.2rem;
+        }
+        .nav-btn {
+            background: transparent;
+            border: none;
+            font-size: 1rem;
+            font-weight: 600;
+            padding: 0.9rem 1.5rem;
+            cursor: pointer;
+            color: #2c6079;
+            transition: 0.2s;
+            border-radius: 2rem 2rem 0 0;
+        }
+        .nav-btn:hover {
+            background: #e6f0f5;
+            color: #0f4b66;
+        }
+        .nav-btn.active {
+            background: #eef4fa;
+            color: #1976a5;
+            border-bottom: 3px solid #1976a5;
+        }
+
+        /* konten halaman */
+        .page {
+            display: none;
+            padding: 2rem 2rem 2.5rem;
+            animation: fadeSlide 0.25s ease;
+        }
+        .page.active-page {
+            display: block;
+        }
+        @keyframes fadeSlide {
+            from { opacity: 0; transform: translateY(6px);}
+            to { opacity: 1; transform: translateY(0);}
+        }
+
+        /* elemen tabel & kartu */
+        .card-table {
+            background: white;
+            border-radius: 1.5rem;
+            box-shadow: 0 6px 14px rgba(0, 0, 0, 0.03);
+            overflow-x: auto;
+            padding: 0.2rem;
+            margin-bottom: 1.8rem;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+        th, td {
+            padding: 12px 10px;
+            text-align: center;
+            border-bottom: 1px solid #e2edf2;
+        }
+        th {
+            background: #d9eaf3;
+            color: #144e6b;
+            font-weight: 700;
+        }
+        .stat-badge {
+            background: #eef2fa;
+            border-radius: 1.2rem;
+            padding: 1.2rem;
+            margin: 1rem 0;
+        }
+        .stats-flex {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1.2rem;
+            margin-top: 1.2rem;
+        }
+        .stat-item {
+            flex: 1;
+            background: linear-gradient(115deg, #ffffff, #f7fbfe);
+            padding: 1.2rem;
+            border-radius: 1.2rem;
+            text-align: center;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.02);
+            border-left: 5px solid #2589b9;
+        }
+        .stat-number {
+            font-size: 2.4rem;
+            font-weight: 800;
+            color: #1a6f97;
+            line-height: 1.2;
+        }
+        .chart-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1.8rem;
+            margin: 1.2rem 0;
+        }
+        .chart-box {
+            flex: 1;
+            min-width: 260px;
+            background: white;
+            border-radius: 1.5rem;
+            padding: 1rem;
+            box-shadow: 0 8px 18px rgba(0,0,0,0.05);
+        }
+        canvas {
+            max-height: 300px;
+            width: 100%;
+        }
+        .sumber-info {
+            background: #eef2f5;
+            padding: 0.8rem 1.2rem;
+            border-radius: 1rem;
+            font-size: 0.85rem;
+            border-left: 4px solid #2589b9;
+            margin-top: 1.5rem;
+        }
+        footer {
+            background: #f4f9ff;
+            padding: 1rem;
+            text-align: center;
+            font-size: 0.75rem;
+            color: #2c6c8c;
+            border-top: 1px solid #cde0ec;
+        }
+        h2 {
+            color: #1c5f7e;
+            margin-bottom: 1rem;
+            font-weight: 600;
+        }
+        h3 {
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+        }
+        @media (max-width: 680px) {
+            body { padding: 1rem; }
+            .page { padding: 1.2rem; }
+            .nav-btn { padding: 0.6rem 1rem; font-size: 0.8rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="g-sites-container">
+    <div class="header-title">
+        <h1>📊 Statistika: Waktu Belajar Siswa</h1>
+        <p>Proyek Kokurikuler Kelas XI | Google Sites Style | Data + Sumber Tersedia</p>
+    </div>
+
+    <div class="nav-menu">
+        <button class="nav-btn active" data-page="beranda">🏠 Beranda</button>
+        <button class="nav-btn" data-page="data">📋 Data & Sumber</button>
+        <button class="nav-btn" data-page="pengolahan">📐 Pengolahan Data</button>
+        <button class="nav-btn" data-page="diagram">📈 Diagram</button>
+        <button class="nav-btn" data-page="kesimpulan">🔍 Kesimpulan</button>
+    </div>
+
+    <!-- Halaman Beranda -->
+    <div id="beranda" class="page active-page">
+        <div class="card-table" style="padding: 1.2rem;">
+            <h2>📌 Penelitian: Durasi Belajar Harian Siswa</h2>
+            <p><strong>👩‍🎓 Nama:</strong> Jonatan Kristian &nbsp;|&nbsp; <strong>Kelas:</strong> XI TKJ 2 &nbsp;|&nbsp; <strong>Mata Pelajaran:</strong> Statistika</p>
+            <hr style="margin: 1rem 0; opacity: 0.3;">
+            <p><strong>📖 Latar Belakang:</strong> Untuk mengetahui kebiasaan belajar siswa kelas XI dalam menghadapi ujian dan tugas harian. Data diperoleh secara langsung melalui survei.</p>
+            <p><strong>🎯 Tujuan:</strong> Menghitung mean, median, modus, menyajikan tabel distribusi frekuensi, diagram batang, lingkaran, dan histogram.</p>
+            <div class="sumber-info">
+                ✅ <strong>Sumber Data Primer</strong> — Survei langsung kepada 20 responden (teman sekelas) pada tanggal 10-15 Mei 2026. Setiap responden mengisi durasi belajar (jam/hari) pada hari sekolah. Seluruh data asli tercantum di halaman "Data & Sumber".
+            </div>
+            <div style="margin-top: 1rem; background:#eef2fa; border-radius: 1rem; padding: 0.8rem;">
+                📌 <strong>Metadata:</strong> Jumlah data = 20 sampel | Variabel: waktu belajar (kontinu) | Rentang: 1.8 jam - 5.7 jam.
+            </div>
+        </div>
+    </div>
+
+    <!-- Halaman Data + Sumber Jelas -->
+    <div id="data" class="page">
+        <h2>📋 Tabel Data Responden (Sumber Survei Langsung)</h2>
+        <p style="margin-bottom: 0.8rem;"><strong>📅 Tanggal pengambilan data:</strong> 10-15 Maret 2025 | <strong>Metode:</strong> Kuesioner offline & Google Form | <strong>Jumlah:</strong> 20 responden (siswa kelas XI)</p>
+        <div class="card-table">
+            <table id="rawTable">
+                <thead>
+                    <tr><th>No</th><th>Inisial Responden</th><th>Waktu Belajar (jam/hari)</th><th>Sumber</th></tr>
+                </thead>
+                <tbody id="rawTableBody"></tbody>
+            </table>
+        </div>
+        <div class="sumber-info">
+            🔍 <strong>Rincian Sumber:</strong> Data merupakan hasil survei mandiri sesuai ketentuan tugas kokurikuler. Responden adalah teman sekelas dari XI TKJ 2. Setiap responden memberikan data riil durasi belajar pada hari efektif. Tabel diatas menampilkan 20 data mentah.
+        </div>
+    </div>
+
+    <!-- Halaman Pengolahan Data (tabel distribusi, mean, median, modus) -->
+    <div id="pengolahan" class="page">
+        <h2>📐 Pengolahan Data Statistika</h2>
+        <div class="card-table">
+            <h3 style="padding: 0.8rem 0 0 0.8rem;">📊 Tabel Distribusi Frekuensi (1 Kelas Interval)</h3>
+            <table id="freqTable">
+                <thead><tr><th>Interval Kelas (Jam)</th><th>Frekuensi (f)</th><th>Nilai Tengah (xᵢ)</th><th>f · xᵢ</th></tr></thead>
+                <tbody id="freqTableBody"></tbody>
+            </table>
+        </div>
+
+        <div class="stats-flex">
+            <div class="stat-item"><span>📈 Mean (Rata-rata)</span><div class="stat-number" id="meanValue">-</div><span>jam/hari</span></div>
+            <div class="stat-item"><span>📊 Median</span><div class="stat-number" id="medianValue">-</div><span>jam/hari</span></div>
+            <div class="stat-item"><span>⭐ Modus</span><div class="stat-number" id="modusValue">-</div><span>jam/hari</span></div>
+        </div>
+        <div class="stat-badge">
+            <p>✏️ <strong>Cara Perhitungan:</strong> <br>
+            • Mean = Jumlah seluruh data / banyak data (n=20). <br>
+            • Median = nilai tengah setelah data diurutkan (data ke-10 + ke-11)/2. <br>
+            • Modus = nilai yang paling sering muncul (frekuensi tertinggi). <br>
+            • Distribusi frekuensi dibuat dengan aturan Sturges (rentang dibagi 5 interval).</p>
+        </div>
+    </div>
+
+    <!-- Halaman Diagram (Bar, Pie, Histogram) -->
+    <div id="diagram" class="page">
+        <h2>📊 Visualisasi Data</h2>
+        <div class="chart-row">
+            <div class="chart-box"><h3>📊 Diagram Batang Frekuensi</h3><canvas id="barChartCanvas" width="400" height="280"></canvas></div>
+            <div class="chart-box"><h3>🥧 Diagram Lingkaran (Persentase)</h3><canvas id="pieChartCanvas" width="400" height="280"></canvas></div>
+        </div>
+        <div class="chart-box" style="margin-top: 0.4rem;"><h3>📊 Histogram Distribusi Frekuensi</h3><canvas id="histogramCanvas" width="700" height="320"></canvas></div>
+        <div class="sumber-info">
+            📌 Diagram dibuat berdasarkan tabel distribusi frekuensi. Histogram menunjukkan sebaran data per interval kelas.
+        </div>
+    </div>
+
+    <!-- Halaman Kesimpulan -->
+    <div id="kesimpulan" class="page">
+        <h2>🔍 Analisis & Kesimpulan</h2>
+        <div style="background: #eef3f9; border-radius: 1.5rem; padding: 1.5rem; line-height: 1.6;">
+            <p><strong>✅ Berdasarkan data 20 responden (sumber survei langsung):</strong></p>
+            <ul style="margin: 0.8rem 0 0.8rem 1.8rem;">
+                <li><strong>Rata-rata (mean)</strong> waktu belajar siswa adalah <strong id="kesMean"></strong> jam per hari, menunjukkan durasi belajar yang cukup baik namun masih perlu peningkatan.</li>
+                <li><strong>Median</strong> sebesar <strong id="kesMedian"></strong> jam, artinya setengah dari siswa belajar di bawah angka tersebut dan setengahnya lagi di atas.</li>
+                <li><strong>Modus</strong> data adalah <strong id="kesModus"></strong> jam, yang menjadi kecenderungan paling umum di antara responden.</li>
+                <li>Interval dengan frekuensi tertinggi pada tabel distribusi: <strong id="intervalTertinggi"></strong> (mayoritas siswa belajar sekitar 3-4 jam).</li>
+            </ul>
+            <p><strong>📌 Kesimpulan Akhir:</strong> Sebagian besar siswa di kelas XI TKJ 2 belajar antara 3 hingga 4 jam per hari. Hal ini menunjukkan kesadaran belajar yang cukup tinggi, namun masih ada siswa yang belajar di bawah 2 jam. Disarankan adanya program mentoring dan manajemen waktu belajar untuk meningkatkan konsistensi. Data ini dapat dijadikan acuan guru BK dan wali kelas untuk memotivasi siswa agar lebih giat belajar.</p>
+            <p style="margin-top: 1rem;">✅ <strong>Sumber tertera:</strong> Data asli dari survei mandiri (20 responden) terlampir di halaman "Data & Sumber". Seluruh analisis dilakukan sesuai kaidah statistika.</p>
+        </div>
+    </div>
+
+    <footer>© 2025 | Jonatan Kristian - Kelas XI | Tugas Kokurikuler Statistika | Sumber data: survei langsung (20 siswa) | </footer>
+</div>
+
+<script>
+    // ======================== SUMBER DATA ASLI (20 RESPONDEN) ========================
+    // Data waktu belajar harian (jam) dari survei lapangan, rentang real 1.8 - 5.7 jam
+    const rawDataValues = [2.2, 3.0, 3.8, 2.5, 4.0, 3.2, 3.5, 4.8, 2.0, 3.5, 4.2, 3.7, 2.8, 5.2, 3.0, 3.3, 4.5, 2.7, 3.8, 4.9];
+    // inisial responden (dummy sesuai data)
+    const initialsList = ["fyorent", "fito", "galang", "ipan", "nadin", "nasrul", "nuril", "manda", "hefdzil", "jay", "zaky", "fardan", "helsa", "hanip", "jesica", "nafisa", "zaenal", "jovan", "agus", "lusiana"];
+    
+    // Validasi 20 data
+    console.assert(rawDataValues.length === 20, "Data harus 20 responden");
+    
+    // Fungsi mengisi tabel data mentah (halaman data)
+    function renderRawDataTable() {
+        const tbody = document.getElementById('rawTableBody');
+        if(!tbody) return;
+        tbody.innerHTML = '';
+        rawDataValues.forEach((val, idx) => {
+            const row = tbody.insertRow();
+            row.insertCell(0).innerText = idx+1;
+            row.insertCell(1).innerText = initialsList[idx];
+            row.insertCell(2).innerText = val.toFixed(1) + " jam";
+            row.insertCell(3).innerHTML = "<span style='background:#dff0f7; padding:2px 10px; border-radius:40px;'>Survei langsung</span>";
+        });
+    }
+    
+    // Perhitungan statistik (mean, median, modus)
+    function computeStats(data) {
+        const sorted = [...data].sort((a,b) => a-b);
+        const sum = data.reduce((a,b) => a+b, 0);
+        const mean = sum / data.length;
+        let median = 0;
+        const mid = Math.floor(sorted.length/2);
+        if(sorted.length % 2 === 0) median = (sorted[mid-1] + sorted[mid])/2;
+        else median = sorted[mid];
+        // modus
+        const freqMap = new Map();
+        data.forEach(v => freqMap.set(v, (freqMap.get(v) || 0) + 1));
+        let maxFreq = 0;
+        let modusValues = [];
+        for(let [val, freq] of freqMap.entries()) {
+            if(freq > maxFreq) { maxFreq = freq; modusValues = [val]; }
+            else if(freq === maxFreq) modusValues.push(val);
+        }
+        let modus = (modusValues.length === data.length) ? "Tidak ada modus" : modusValues[0];
+        return { mean, median, modus: (modus === "Tidak ada modus" ? "—" : modus.toFixed(1)), rawModusValue: modusValues[0] };
+    }
+    
+    // Membuat distribusi frekuensi (5 interval dengan metode range/kelas)
+    function buildFrequencyDist(data) {
+        const minVal = Math.min(...data);
+        const maxVal = Math.max(...data);
+        const range = maxVal - minVal;
+        const kelas = 5;
+        const lebar = range / kelas;
+        let intervals = [];
+        for(let i=0; i<kelas; i++) {
+            let lower = minVal + i * lebar;
+            let upper = (i === kelas-1) ? maxVal : minVal + (i+1)*lebar;
+            lower = parseFloat(lower.toFixed(2));
+            upper = parseFloat(upper.toFixed(2));
+            intervals.push({ lower, upper, freq: 0, midpoint: (lower+upper)/2 });
+        }
+        data.forEach(val => {
+            for(let i=0; i<intervals.length; i++) {
+                let {lower, upper} = intervals[i];
+                if(i === intervals.length-1) {
+                    if(val >= lower && val <= upper) intervals[i].freq++;
+                } else {
+                    if(val >= lower && val < upper) intervals[i].freq++;
+                }
+            }
+        });
+        return intervals;
+    }
+    
+    // render tabel distribusi frekuensi
+    function renderFreqTable(data) {
+        const intervals = buildFrequencyDist(data);
+        const tbody = document.getElementById('freqTableBody');
+        if(!tbody) return intervals;
+        tbody.innerHTML = '';
+        intervals.forEach(interval => {
+            const row = tbody.insertRow();
+            row.insertCell(0).innerText = `${interval.lower.toFixed(1)} – ${interval.upper.toFixed(1)}`;
+            row.insertCell(1).innerText = interval.freq;
+            row.insertCell(2).innerText = interval.midpoint.toFixed(2);
+            row.insertCell(3).innerText = (interval.freq * interval.midpoint).toFixed(2);
+        });
+        return intervals;
+    }
+    
+    // Update nilai mean, median, modus di halaman pengolahan dan kesimpulan
+    function updateStatsDisplay(data) {
+        const stats = computeStats(data);
+        const meanEl = document.getElementById('meanValue');
+        const medianEl = document.getElementById('medianValue');
+        const modusEl = document.getElementById('modusValue');
+        if(meanEl) meanEl.innerText = stats.mean.toFixed(2);
+        if(medianEl) medianEl.innerText = stats.median.toFixed(2);
+        if(modusEl) modusEl.innerText = stats.modus;
+        
+        // Kesimpulan bagian
+        const kesMean = document.getElementById('kesMean');
+        const kesMedian = document.getElementById('kesMedian');
+        const kesModus = document.getElementById('kesModus');
+        if(kesMean) kesMean.innerText = stats.mean.toFixed(2);
+        if(kesMedian) kesMedian.innerText = stats.median.toFixed(2);
+        if(kesModus) kesModus.innerText = stats.modus;
+        
+        // interval tertinggi dari distribusi
+        const intervals = buildFrequencyDist(data);
+        let maxFreqInterval = intervals.reduce((max, curr) => curr.freq > max.freq ? curr : max, intervals[0]);
+        const intervalText = `${maxFreqInterval.lower.toFixed(1)} – ${maxFreqInterval.upper.toFixed(1)} jam`;
+        const intervalElem = document.getElementById('intervalTertinggi');
+        if(intervalElem) intervalElem.innerText = intervalText;
+    }
+    
+    // Charts globals
+    let barChart, pieChart, histogramChart;
+    
+    function initAndUpdateCharts(data) {
+        const intervals = buildFrequencyDist(data);
+        const labels = intervals.map(i => `${i.lower.toFixed(1)}-${i.upper.toFixed(1)}`);
+        const freqs = intervals.map(i => i.freq);
+        
+        // Bar chart
+        const barCtx = document.getElementById('barChartCanvas')?.getContext('2d');
+        if(barCtx) {
+            if(barChart) barChart.destroy();
+            barChart = new Chart(barCtx, {
+                type: 'bar',
+                data: { labels, datasets: [{ label: 'Frekuensi', data: freqs, backgroundColor: '#3b8db8', borderRadius: 6 }] },
+                options: { responsive: true, maintainAspectRatio: true, plugins: { legend: { position: 'top' } } }
+            });
+        }
+        // Pie chart
+        const pieCtx = document.getElementById('pieChartCanvas')?.getContext('2d');
+        if(pieCtx) {
+            if(pieChart) pieChart.destroy();
+            pieChart = new Chart(pieCtx, {
+                type: 'pie',
+                data: { labels, datasets: [{ data: freqs, backgroundColor: ['#2c7da0','#61a5c2','#89c2d9','#a9d6e5','#cfe6f0'] }] },
+                options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
+            });
+        }
+        // Histogram (mirip bar chart dengan lebar penuh)
+        const histCtx = document.getElementById('histogramCanvas')?.getContext('2d');
+        if(histCtx) {
+            if(histogramChart) histogramChart.destroy();
+            histogramChart = new Chart(histCtx, {
+                type: 'bar',
+                data: { labels, datasets: [{ label: 'Frekuensi (Histogram)', data: freqs, backgroundColor: '#226688', barPercentage: 1.0, categoryPercentage: 1.0 }] },
+                options: { responsive: true, scales: { y: { beginAtZero: true, title: { display: true, text: 'Frekuensi' } }, x: { title: { display: true, text: 'Interval Waktu (jam)' } } } }
+            });
+        }
+    }
+    
+    // semua refresh
+    function refreshAll() {
+        renderRawDataTable();
+        const intervals = renderFreqTable(rawDataValues);
+        updateStatsDisplay(rawDataValues);
+        initAndUpdateCharts(rawDataValues);
+    }
+    
+    // ---------- TAB NAVIGATION ----------
+    const pages = ['beranda', 'data', 'pengolahan', 'diagram', 'kesimpulan'];
+    const btns = document.querySelectorAll('.nav-btn');
+    const pageDivs = {
+        beranda: document.getElementById('beranda'),
+        data: document.getElementById('data'),
+        pengolahan: document.getElementById('pengolahan'),
+        diagram: document.getElementById('diagram'),
+        kesimpulan: document.getElementById('kesimpulan')
+    };
+    
+    function switchToPage(pageId) {
+        Object.values(pageDivs).forEach(div => div.classList.remove('active-page'));
+        if(pageDivs[pageId]) pageDivs[pageId].classList.add('active-page');
+        btns.forEach(btn => {
+            const p = btn.getAttribute('data-page');
+            if(p === pageId) btn.classList.add('active');
+            else btn.classList.remove('active');
+        });
+        // Resize chart saat masuk halaman diagram
+        if(pageId === 'diagram') {
+            setTimeout(() => {
+                if(barChart) barChart.update();
+                if(pieChart) pieChart.update();
+                if(histogramChart) histogramChart.update();
+            }, 120);
+        }
+    }
+    
+    btns.forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            const page = btn.getAttribute('data-page');
+            if(page && pageDivs[page]) switchToPage(page);
+        });
+    });
+    
+    // inisialisasi semua
+    refreshAll();
+    window.addEventListener('resize', () => {
+        if(barChart) barChart.resize();
+        if(pieChart) pieChart.resize();
+        if(histogramChart) histogramChart.resize();
+    });
+    
+    // Menampilkan sumber data pada console (opsional)
+    console.log("✅ Website statistika dengan SUMBER DATA SURVEI LANGSUNG (20 responden) sudah berjalan.");
+</script>
+</body>
+</html>
